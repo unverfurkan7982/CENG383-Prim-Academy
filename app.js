@@ -833,12 +833,34 @@ function setupPrimTrace(lesson) {
         const [u,v,w] = g.edges[i];
         return list.some(e => e.weight === w && ((e.u===u && e.v===v)||(e.u===v && e.v===u)));
     });
+    const traceSource = {"62": " 62 |     const adjacency = buildAdjacencyList(n, edges);\n 63 | \n 64 |     const key = new Array(n).fill(Infinity);\n 65 |     const parent = new Array(n).fill(-1);\n 66 |     const inTree = new Array(n).fill(false);\n 67 | \n 68 |     const pq = new PrimPriorityQueue();\n 69 | \n 70 |     const treeEdges = [];\n 71 |     const steps = [];\n 72 | \n 73 |     let totalWeight = 0;\n 74 |     let components = 0;", "125": "125 |         components++;\n126 | \n127 |         key[root] = 0;\n128 |         pq.push(0, root);\n129 | \n130 |         record(\n131 |             \"start\",\n132 |             `Start a new tree at vertex ${root}.`,\n133 |             root\n134 |         );", "136": "136 |         while (!pq.isEmpty()) {\n137 |             const entry = pq.pop();\n138 |             const u = entry.vertex;\n139 | \n140 |             // Ignore outdated priority queue entries.\n141 |             if (\n142 |                 inTree[u] ||\n143 |                 entry.key !== key[u]\n144 |             ) {", "145": "145 |                 record(\n146 |                     \"skip\",\n147 |                     `Skip stale entry (${entry.key}, ${u}).`,\n148 |                     u\n149 |                 );\n150 | \n151 |                 continue;\n152 |             }", "155": "155 |             inTree[u] = true;\n156 | \n157 |             // The root has no parent edge.\n158 |             if (parent[u] !== -1) {", "159": "159 |                 treeEdges.push({\n160 |                     u: parent[u],\n161 |                     v: u,\n162 |                     weight: key[u]\n163 |                 });\n164 | \n165 |                 totalWeight += key[u];\n166 |             }", "169": "169 |             for (const neighbor of adjacency[u]) {\n170 |                 const v = neighbor.vertex;\n171 |                 const w = neighbor.weight;\n172 | \n173 |                 // Improve the connection to an outside vertex.\n174 |                 if (!inTree[v] && w < key[v]) {", "175": "175 |                     key[v] = w;\n176 |                     parent[v] = u;\n177 | \n178 |                     // Insert the improved key.\n179 |                     // Old entries remain in the queue.\n180 |                     pq.push(w, v);\n181 |                 }\n182 |             }", "184": "184 |             record(\n185 |                 \"add\",\n186 |                 `Add vertex ${u} and update its neighbors.`,\n187 |                 u\n188 |             );", "194": "194 |     runComponent(start);\n195 | \n196 |     // Process remaining disconnected components.\n197 |     for (let v = 0; v < n; v++) {\n198 |         if (!inTree[v]) {\n199 |             runComponent(v);\n200 |         }\n201 |     }\n202 | \n203 |     record(\n204 |         \"finish\",\n205 |         \"Prim's algorithm is complete.\"\n206 |     );", "208": "208 |     return {\n209 |         totalWeight,\n210 |         edgeCount: treeEdges.length,\n211 |         connected: components === 1,\n212 |         components,\n213 |         treeEdges,\n214 |         steps\n215 |     };"};
+    function renderCode(s, previous) {
+        let blocks = [], note = "";
+        if (s.type === "start") {
+            blocks = [62,125]; note = "Initialize arrays and heap, then insert the starting vertex.";
+        } else if (s.type === "skip") {
+            blocks = [136,145]; note = "Extract the stale entry and skip it. No tree edge is added.";
+        } else if (s.type === "add") {
+            blocks = [136,155];
+            if (s.parent[s.currentVertex] !== -1) blocks.push(159);
+            blocks.push(169);
+            const improved = previous && s.key.some((k,i) => k !== previous.key[i]);
+            if (improved) blocks.push(175);
+            blocks.push(184);
+            note = "Extract and accept the vertex, then inspect its neighbors. " + (improved ? "The key-update body ran for improved neighbors." : "No key-update body ran in this step.");
+        } else if (s.type === "finish") {
+            blocks = [194,208]; note = "Component processing is complete; record the final state and return the result. The return follows this snapshot.";
+        }
+        el("trace-code-note").textContent = note + " Excerpts use line numbers from the project core; gaps omit unrelated lines.";
+        el("trace-code").textContent = blocks.map(b => traceSource[b]).join("\n…\n");
+    }
     let index = 0;
     const predicted = new Set();
     renderer.setGraph(g.n,g.edges,g.positions,{showWeights:true});
     function render() {
         const s = steps[index];
         const previous = steps[index-1];
+        renderCode(s, previous);
         renderer.setState({inTree:s.inTree, selectedEdges:edgeIds(s.treeEdges), candidateEdges:edgeIds(s.candidateEdges), currentVertex:s.currentVertex, key:s.key, keys:s.key});
         el("trace-counter").textContent = `Step ${index+1} / ${steps.length}`;
         el("trace-cost").textContent = s.totalWeight;

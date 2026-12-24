@@ -926,3 +926,58 @@ function setupCodeWalkthrough(lesson) {
     });
     render();
 }
+
+// Optional graph playground; independent of lesson progress.
+function installPlayground() {
+    const button = document.createElement('button');
+    button.className = 'btn btn-secondary';
+    button.textContent = 'Graph Playground';
+    button.style.margin = '12px';
+    lessonLinks[lessonLinks.length - 1].after(button);
+    button.addEventListener('click', showPlayground);
+}
+function showPlayground() {
+    lessonLinks.forEach(b => { b.classList.remove('active'); b.removeAttribute('aria-current'); });
+    lessonMain.innerHTML = `<section class="panel"><div class="lesson-meta">OPTIONAL ACTIVITY</div><h1>Graph Playground</h1><p>Create an undirected weighted graph and explore Prim from any starting vertex. Each edge is entered as two vertex numbers and an integer weight.</p>
+    <label for="pg-n">Number of vertices (1–12)</label><input id="pg-n" type="number" min="1" max="12" value="4" style="display:block;margin:8px 0;padding:8px">
+    <label for="pg-start">Starting vertex (0-based)</label><input id="pg-start" type="number" min="0" value="0" style="display:block;margin:8px 0;padding:8px">
+    <label for="pg-edges">Edges: u v weight (one per line)</label><textarea id="pg-edges" rows="7" style="display:block;width:100%;box-sizing:border-box;padding:10px;font-family:monospace">0 1 4\n0 2 2\n1 2 1\n1 3 5\n2 3 3</textarea>
+    <p><button class="btn btn-primary" id="pg-run">Run Prim</button> <button class="btn btn-secondary" id="pg-home">Return Home</button></p><p id="pg-error" role="alert"></p></section>
+    <section class="panel"><h2>Execution</h2><div id="pg-graph"></div><p>Tree edges are highlighted; the selected edges are also listed below for non-colour identification.</p><p id="pg-summary" role="status"></p><p id="pg-status" aria-live="polite"></p><p id="pg-selected"></p><p id="pg-queue"></p><button class="btn btn-secondary" id="pg-reset" disabled>Reset</button> <button class="btn btn-secondary" id="pg-prev" disabled>Previous</button> <button class="btn btn-primary" id="pg-next" disabled>Next Step</button></section>`;
+    const el = id => document.getElementById(id);
+    let steps = [], index = 0, edges = [], renderer;
+    function render() {
+        const s = steps[index];
+        const ids = list => edges.map((e,i)=>i).filter(i=>list.some(t=>t.weight===edges[i][2]&&((t.u===edges[i][0]&&t.v===edges[i][1])||(t.v===edges[i][0]&&t.u===edges[i][1]))));
+        renderer.setState({inTree:s.inTree,selectedEdges:ids(s.treeEdges),candidateEdges:ids(s.candidateEdges),currentVertex:s.currentVertex,key:s.key,keys:s.key});
+        el('pg-status').textContent = `Step ${index+1}/${steps.length}: ${s.message} | Running weight: ${s.totalWeight}`;
+        el('pg-selected').textContent = 'Selected edges: '+(s.treeEdges.map(t=>`${t.u}–${t.v} (${t.weight})`).join(', ')||'None');
+        el('pg-queue').textContent = 'Priority queue: '+(s.queue.map(q=>`(${q.key}, ${q.vertex})${q.stale?' [stale]':''}`).join(', ')||'Empty');
+        el('pg-prev').disabled=index===0; el('pg-next').disabled=index===steps.length-1; el('pg-reset').disabled=false;
+    }
+    function run() {
+        try {
+            const n=Number(el('pg-n').value), start=Number(el('pg-start').value);
+            if(!el('pg-n').value||!Number.isInteger(n)||n<1||n>12) throw Error('Enter a vertex count from 1 to 12.');
+            if(!el('pg-start').value||!Number.isInteger(start)||start<0||start>=n) throw Error('Starting vertex must be between 0 and '+(n-1)+'.');
+            const seen=new Set();
+            const parsed=el('pg-edges').value.split(/\r?\n/).filter(l=>l.trim()).map((line,i)=>{
+                const tokens=line.trim().split(/\s+/), [u,v,w]=tokens.map(Number);
+                if(tokens.length!==3||!tokens.every(t=>/^-?\d+$/.test(t))||![u,v,w].every(Number.isSafeInteger)||u<0||v<0||u>=n||v>=n||u===v||Math.abs(w)>1000000) throw Error('Invalid edge on nonblank line '+(i+1)+'. Use distinct valid vertices and integer weights within ±1,000,000.');
+                const key=[Math.min(u,v),Math.max(u,v)].join(','); if(seen.has(key)) throw Error('Duplicate edge: '+key); seen.add(key); return [u,v,w];
+            });
+            const result=prim(n,parsed,start,true);
+            edges=parsed; steps=result.steps; index=0;
+            const positions=Array.from({length:n},(_,i)=>({x:350+250*Math.cos(2*Math.PI*i/n-Math.PI/2),y:200+145*Math.sin(2*Math.PI*i/n-Math.PI/2),label:String(i)}));
+            el('pg-graph').replaceChildren(); renderer=new GraphRenderer('#pg-graph'); renderer.setGraph(n,edges,positions,{showWeights:true});
+            el('pg-summary').textContent=`${result.connected?'Minimum spanning tree':'Minimum spanning forest'} | Final weight: ${result.totalWeight} | Edges: ${result.edgeCount} | Components: ${result.components}`;
+            el('pg-error').textContent=''; render();
+        } catch(error) { el('pg-error').textContent=error.message; }
+    }
+    el('pg-run').onclick=run; el('pg-home').onclick=showWelcome;
+    el('pg-prev').onclick=()=>{if(index>0){index--;render();}};
+    el('pg-next').onclick=()=>{if(index<steps.length-1){index++;render();}};
+    el('pg-reset').onclick=()=>{index=0;render();};
+    run(); window.scrollTo(0,0);
+}
+installPlayground();

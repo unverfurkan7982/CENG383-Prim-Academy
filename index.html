@@ -1,0 +1,324 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="description"
+          content="Learn minimum spanning trees and Prim's algorithm
+                   through interactive lessons and graph visualization.">
+
+    <title>Prim's Academy</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- Application header -->
+    <header class="topbar">
+
+        <div class="brand">
+            <div class="brand-icon" aria-hidden="true">
+                <svg viewBox="0 0 40 40">
+                    <g stroke="currentColor" stroke-width="2.5">
+                        <line x1="8" y1="10" x2="31" y2="8"/>
+                        <line x1="8" y1="10" x2="20" y2="32"/>
+                        <line x1="31" y1="8" x2="20" y2="32"/>
+                    </g>
+
+                    <g fill="currentColor">
+                        <circle cx="8" cy="10" r="5"/>
+                        <circle cx="31" cy="8" r="5"/>
+                        <circle cx="20" cy="32" r="5"/>
+                    </g>
+                </svg>
+            </div>
+
+            <div>
+                <h1>Prim's Academy</h1>
+                <p>Learn. Connect. Optimize.</p>
+            </div>
+        </div>
+
+        <div class="course-label">
+            CENG383 Project II
+        </div>
+
+    </header>
+
+
+    <div class="app-layout">
+
+        <!-- Lesson navigation -->
+        <aside class="sidebar">
+
+            <div class="sidebar-heading">
+                LEARNING PATH
+            </div>
+
+            <nav aria-label="Lesson navigation">
+
+                <button class="lesson-link active"
+                        data-lesson="0"
+                        aria-current="step">
+                    <span class="lesson-number">1</span>
+                    <span>Introduction to Graphs</span>
+                </button>
+
+                <button class="lesson-link"
+                        data-lesson="1" disabled>
+                    <span class="lesson-number">2</span>
+                    <span>Weights and Spanning Trees</span>
+                </button>
+
+                <button class="lesson-link"
+                        data-lesson="2" disabled>
+                    <span class="lesson-number">3</span>
+                    <span>The MST Problem</span>
+                </button>
+
+                <button class="lesson-link"
+                        data-lesson="3" disabled>
+                    <span class="lesson-number">4</span>
+                    <span>Prim's Idea</span>
+                </button>
+
+                <button class="lesson-link"
+                        data-lesson="4" disabled>
+                    <span class="lesson-number">5</span>
+                    <span>Prim Step by Step</span>
+                </button>
+
+                <button class="lesson-link"
+                        data-lesson="5" disabled>
+                    <span class="lesson-number">6</span>
+                    <span>From Idea to Code</span>
+                </button>
+
+            </nav>
+
+
+            <!-- Learning progress -->
+            <section class="progress-section">
+
+                <h2>Your progress</h2>
+
+                <div class="progress-track"
+                     id="progress-track"
+                     role="progressbar"
+                     aria-label="Lesson completion"
+                     aria-valuemin="0"
+                     aria-valuemax="6"
+                     aria-valuenow="0">
+
+                    <div class="progress-fill"
+                         id="progress-fill">
+                    </div>
+
+                </div>
+
+                <p id="progress-text">
+                    0 of 6 lessons completed
+                </p>
+
+            </section>
+
+            <div class="sidebar-footer">
+                Minimum Spanning Trees<br>
+                Interactive Learning
+            </div>
+
+        </aside>
+
+
+        <!-- Main lesson area -->
+        <main class="main-content" id="main-content">
+
+            <div class="lesson-meta">
+                LESSON 01 / 06
+            </div>
+
+            <h2 class="page-title">
+                Welcome to Prim's Academy
+            </h2>
+
+            <p class="page-description">
+                Discover how to connect a network
+                using the minimum possible total cost.
+            </p>
+
+
+            <!-- Temporary welcome section -->
+            <section class="welcome-banner">
+
+                <div>
+                    <span class="eyebrow">
+                        YOUR LEARNING JOURNEY
+                    </span>
+
+                    <h2>
+                        Every network starts
+                        with a connection.
+                    </h2>
+
+                    <p>
+                        Learn about graphs, spanning trees
+                        and Prim's algorithm through six
+                        interactive lessons.
+                    </p>
+
+                    <span class="time-label">
+                        Approximately 30 minutes
+                    </span>
+                </div>
+
+
+                <svg class="hero-graph"
+                     viewBox="0 0 300 240"
+                     role="img"
+                     aria-label="A network of five connected vertices">
+
+                    <g stroke="#64748b"
+                       stroke-width="3">
+
+                        <line x1="50" y1="120"
+                              x2="120" y2="40"/>
+
+                        <line x1="50" y1="120"
+                              x2="120" y2="200"/>
+
+                        <line x1="120" y1="40"
+                              x2="240" y2="65"/>
+
+                        <line x1="120" y1="200"
+                              x2="240" y2="175"/>
+
+                        <line x1="240" y1="65"
+                              x2="240" y2="175"/>
+
+                        <line x1="120" y1="40"
+                              x2="120" y2="200"/>
+
+                    </g>
+
+                    <g stroke="#5eead4"
+                       stroke-width="5">
+
+                        <line x1="50" y1="120"
+                              x2="120" y2="40"/>
+
+                        <line x1="50" y1="120"
+                              x2="120" y2="200"/>
+
+                        <line x1="120" y1="40"
+                              x2="240" y2="65"/>
+
+                        <line x1="120" y1="200"
+                              x2="240" y2="175"/>
+
+                    </g>
+
+                    <g fill="#0d9488"
+                       stroke="#99f6e4"
+                       stroke-width="2">
+
+                        <circle cx="50" cy="120" r="20"/>
+                        <circle cx="120" cy="40" r="20"/>
+                        <circle cx="120" cy="200" r="20"/>
+                        <circle cx="240" cy="65" r="20"/>
+                        <circle cx="240" cy="175" r="20"/>
+
+                    </g>
+
+                    <g fill="white"
+                       font-size="16"
+                       font-weight="bold"
+                       text-anchor="middle">
+
+                        <text x="50" y="126">A</text>
+                        <text x="120" y="46">B</text>
+                        <text x="120" y="206">C</text>
+                        <text x="240" y="71">D</text>
+                        <text x="240" y="181">E</text>
+
+                    </g>
+
+                </svg>
+
+            </section>
+
+
+            <h2 class="section-title">
+                What will you learn?
+            </h2>
+
+            <div class="card-grid">
+
+                <article class="content-card">
+                    <span class="card-number">01</span>
+                    <h3>Understand Graphs</h3>
+                    <p>
+                        Represent cities, roads and networks
+                        using vertices and edges.
+                    </p>
+                </article>
+
+                <article class="content-card">
+                    <span class="card-number">02</span>
+                    <h3>Find the Cheapest Network</h3>
+                    <p>
+                        Discover spanning trees and
+                        minimum spanning trees.
+                    </p>
+                </article>
+
+                <article class="content-card">
+                    <span class="card-number">03</span>
+                    <h3>Master Prim's Algorithm</h3>
+                    <p>
+                        Explore each algorithm step and
+                        understand how the program works.
+                    </p>
+                </article>
+
+            </div>
+
+
+            <section class="info-box">
+                <strong>Development preview</strong>
+
+                <p>
+                    The application layout is ready.
+                    Interactive lessons will be added next.
+                </p>
+            </section>
+
+
+            <div class="lesson-actions">
+
+                <button class="btn btn-secondary" disabled>
+                    Back
+                </button>
+
+                <button class="btn btn-primary"
+                        id="continue-button" disabled>
+                    Start Learning &rarr;
+                </button>
+
+            </div>
+
+        </main>
+
+    </div>
+
+
+    <script src="priorityQueue.js"></script>
+    <script src="prim.js"></script>
+    <script src="app.js"></script>
+
+</body>
+</html>

@@ -778,14 +778,101 @@ lessons.push({
     <div class="activity-stats"><div class="activity-stat"><span>Execution</span><strong id="trace-counter"></strong></div><div class="activity-stat"><span>Visited vertices</span><strong id="trace-visited"></strong></div><div class="activity-stat"><span>Total weight</span><strong id="trace-cost"></strong></div></div>
     <div class="graph-status" id="lesson-graph-status" aria-live="polite"></div>
     <div class="graph-controls"><button class="btn btn-secondary" id="trace-reset">Reset</button><button class="btn btn-secondary" id="trace-prev">Previous</button><button class="btn btn-primary" id="trace-next">Next Step</button></div>
-    <h3>Vertex information</h3><table style="width:100%;text-align:left;border-collapse:separate;border-spacing:8px"><thead><tr><th>Vertex</th><th>Key</th><th>Parent</th><th>Visited</th></tr></thead><tbody id="trace-table"></tbody></table>
+    <h3>Predict the next vertex</h3><p>Choose the unvisited vertex with the smallest finite key before advancing.</p><div id="trace-predict" class="graph-controls"></div><div id="trace-feedback" class="graph-status" aria-live="polite"></div><h3>Vertex information</h3><table style="width:100%;text-align:left;border-collapse:separate;border-spacing:8px"><thead><tr><th>Vertex</th><th>Key</th><th>Parent</th><th>Visited</th></tr></thead><tbody id="trace-table"></tbody></table>
     <h3>Priority queue</h3><p>Pairs are displayed in heap order, not necessarily sorted order. The root has the minimum key. Stale pairs are marked.</p><div class="formula-box" id="trace-queue"></div></section>
     <section class="panel"><h2>Why does the tree remain optimal?</h2><p>Each new parent edge is a minimum-weight edge crossing the current tree boundary. By the cut property, it is safe to add such an edge. On a connected graph the result contains every vertex and exactly n − 1 edges.</p><p>Continue through the final recorded step before completing the knowledge check.</p></section>`,
-    graph: {n:4,edges:[[0,1,4],[0,2,2],[1,2,1],[1,3,5],[2,3,3]],positions:[{x:100,y:200,label:"A"},{x:350,y:65,label:"B"},{x:350,y:335,label:"C"},{x:600,y:200,label:"D"}],showWeights:true},
+    graph: {"n": 7, "edges": [[0, 1, 4], [0, 2, 3], [1, 2, 2], [1, 3, 5], [2, 3, 7], [2, 4, 6], [3, 4, 1], [3, 5, 8], [4, 5, 4], [4, 6, 9], [5, 6, 2]], "positions": [{"x": 70, "y": 200, "label": "A"}, {"x": 220, "y": 65, "label": "B"}, {"x": 220, "y": 335, "label": "C"}, {"x": 370, "y": 65, "label": "D"}, {"x": 370, "y": 335, "label": "E"}, {"x": 530, "y": 65, "label": "F"}, {"x": 630, "y": 335, "label": "G"}], "showWeights": true},
     questions:[
         {question:"What does the key of an unvisited vertex represent?",options:["The cheapest known edge from the tree to that vertex","The distance from the starting vertex","The number of neighbors"],correct:0,explanation:"Prim tracks a single connecting edge, not a path distance."},
-        {question:"After adding C, why does B's key change from 4 to 1?",options:["B has been removed","C offers a cheaper connection to B","All weights decrease"],correct:1,explanation:"The edge C–B has weight 1, improving on A–B with weight 4."},
+        {question:"After adding C, why does B's key change from 4 to 2?",options:["B has been removed","C offers a cheaper connection to B","All weights decrease"],correct:1,explanation:"The edge C–B has weight 2, improving on A–B with weight 4."},
         {question:"What happens to a stale queue entry?",options:["It adds another edge","It increases the total cost","It is skipped"],correct:2,explanation:"An outdated pair must not add a vertex or edge again."},
-        {question:"What is the final MST weight in this example?",options:["6","7","12"],correct:0,explanation:"The selected edges have weights 2, 1 and 3."}
+        {question:"What is the final MST weight in this example?",options:["17","18","24"],correct:0,explanation:"The selected edges have weights 3, 2, 5, 1, 4 and 2."}
     ]
+});
+
+lessons.push({
+  "id": 5,
+  "title": "From Idea to Code",
+  "description": "Connect the recorded execution to the JavaScript implementation.",
+  "activity": "code-walkthrough",
+  "sections": [
+    [
+      "Adjacency list",
+      "Each undirected edge is stored in both directions.",
+      "function buildAdjacencyList(n, edges) {\n    const adjacency = Array.from(\n        { length: n },\n        () => []\n    );\n\n    for (const [u, v, w] of edges) {\n        adjacency[u].push({\n            vertex: v,\n            weight: w\n        });\n\n        adjacency[v].push({\n            vertex: u,\n            weight: w\n        });\n    }\n\n    return adjacency;\n}"
+    ],
+    [
+      "Initialization",
+      "Infinity means no known connection. The parent starts at -1 and every vertex starts outside the tree.",
+      "const adjacency = buildAdjacencyList(n, edges);\n\n    const key = new Array(n).fill(Infinity);\n    const parent = new Array(n).fill(-1);\n    const inTree = new Array(n).fill(false);\n\n    const pq = new PrimPriorityQueue();\n\n    const treeEdges = [];\n    const steps = [];\n\n    let totalWeight = 0;\n    let components = 0;"
+    ],
+    [
+      "Start and extract",
+      "The root gets key zero. The heap returns a pair with minimum key.",
+      "key[root] = 0;\npq.push(0, root);\n\nwhile (!pq.isEmpty()) {\n    const entry = pq.pop();\n    const u = entry.vertex;\n    // Remaining loop body shown in the next sections.\n}"
+    ],
+    [
+      "Stale entries",
+      "An old pair is ignored if its vertex is already visited or its key no longer matches.",
+      "// Ignore outdated priority queue entries.\n            if (\n                inTree[u] ||\n                entry.key !== key[u]\n            ) {\n                record(\n                    \"skip\",\n                    `Skip stale entry (${entry.key}, ${u}).`,\n                    u\n                );\n\n                continue;\n            }"
+    ],
+    [
+      "Add to tree",
+      "The parent edge becomes part of the MST and its weight is added to the total.",
+      "// Add the selected vertex to the tree.\n            inTree[u] = true;\n\n            // The root has no parent edge.\n            if (parent[u] !== -1) {\n                treeEdges.push({\n                    u: parent[u],\n                    v: u,\n                    weight: key[u]\n                });\n\n                totalWeight += key[u];\n            }"
+    ],
+    [
+      "Improve keys",
+      "For every unvisited neighbor, replace its key and parent only if the edge is cheaper. Push a new pair.",
+      "// Examine all neighbors of the new vertex.\n            for (const neighbor of adjacency[u]) {\n                const v = neighbor.vertex;\n                const w = neighbor.weight;\n\n                // Improve the connection to an outside vertex.\n                if (!inTree[v] && w < key[v]) {\n                    key[v] = w;\n                    parent[v] = u;\n\n                    // Insert the improved key.\n                    // Old entries remain in the queue.\n                    pq.push(w, v);\n                }\n            }"
+    ],
+    [
+      "Disconnected graphs",
+      "Restart from each remaining vertex to construct a minimum spanning forest.",
+      "// Process the component containing the start vertex.\n    runComponent(start);\n\n    // Process remaining disconnected components.\n    for (let v = 0; v < n; v++) {\n        if (!inTree[v]) {\n            runComponent(v);\n        }\n    }"
+    ]
+  ],
+  "content": "<section class=\"panel\"><h2>From graph to program</h2><p>Our implementation uses an adjacency list, key and parent arrays, visited flags and a min-heap of (key, vertex) pairs. Explore the code in order.</p><h3 id=\"code-title\"></h3><p id=\"code-explanation\"></p><pre style=\"background:#142538;color:#e2e8f0;padding:20px;border-radius:8px;overflow:auto;white-space:pre\"><code id=\"code-source\"></code></pre><div class=\"graph-status\" id=\"code-counter\"></div><div class=\"graph-controls\"><button class=\"btn btn-secondary\" id=\"code-prev\">Previous</button><button class=\"btn btn-primary\" id=\"code-next\">Next</button></div><h3>Complete the condition</h3><p>When should a neighbor's key be improved?</p><div id=\"code-choices\" class=\"graph-controls\"></div><div id=\"code-feedback\" class=\"graph-status\" aria-live=\"polite\"></div></section><section class=\"panel\"><h2>Efficiency</h2><p>With duplicate heap entries, at most O(m) pushes and pops occur. Runtime is O(n + m log(m+1)) and auxiliary space is O(n+m) without recording. For simple connected graphs this is commonly written O(m log n). Recording snapshots adds time and memory, so it is disabled for performance tests.</p><p>In Stage 5, the change to B's key from 4 to 2 illustrates the neighbor-update condition; the older pair is later skipped.</p></section>",
+  "questions": [
+    {
+      "question": "What does the heap store?",
+      "options": [
+        "(key, vertex) pairs",
+        "Only edge counts",
+        "All possible trees"
+      ],
+      "correct": 0,
+      "explanation": "The minimum key is extracted first."
+    },
+    {
+      "question": "Why skip stale entries?",
+      "options": [
+        "To remove negative edges",
+        "To avoid processing outdated connections",
+        "To sort vertices alphabetically"
+      ],
+      "correct": 1,
+      "explanation": "A stale pair no longer represents a current eligible key."
+    },
+    {
+      "question": "What does parent[v] represent?",
+      "options": [
+        "The cheapest known predecessor in the tree",
+        "The number of vertices",
+        "The distance from the root"
+      ],
+      "correct": 0,
+      "explanation": "The parent identifies the connecting edge."
+    },
+    {
+      "question": "What does the algorithm return for disconnected graphs?",
+      "options": [
+        "A single spanning tree",
+        "No edges",
+        "A minimum spanning forest"
+      ],
+      "correct": 2,
+      "explanation": "Each connected component gets its own tree."
+    }
+  ]
 });

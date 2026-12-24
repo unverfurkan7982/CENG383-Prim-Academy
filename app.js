@@ -281,6 +281,7 @@ function setupQuiz(lesson) {
 // ==========================================
 
 function setupLessonGraph(lesson) {
+    if (lesson.activity === "code-walkthrough") { setupCodeWalkthrough(lesson); return; }
     if (lesson.activity === "prim-trace") {
         setupPrimTrace(lesson);
         return;
@@ -513,12 +514,8 @@ function showCompletion(index) {
 
             <div class="info-box">
 
-                <strong>Development preview</strong>
-
-                <p>
-                    The next lesson is currently
-                    under development.
-                </p>
+                <strong>${completedLessons.size === 6 ? "Course completed!" : "Lesson completed"}</strong>
+                <p>${completedLessons.size === 6 ? "You completed all six lessons of Prim’s Academy." : "Continue your learning journey from the sidebar."}</p>
 
             </div>
 
@@ -837,6 +834,7 @@ function setupPrimTrace(lesson) {
         return list.some(e => e.weight === w && ((e.u===u && e.v===v)||(e.u===v && e.v===u)));
     });
     let index = 0;
+    const predicted = new Set();
     renderer.setGraph(g.n,g.edges,g.positions,{showWeights:true});
     function render() {
         const s = steps[index];
@@ -858,12 +856,51 @@ function setupPrimTrace(lesson) {
         el("trace-table").innerHTML = s.key.map((k,i)=>`<tr><td>${name(i)}</td><td>${keyText(k)}</td><td>${name(s.parent[i])}</td><td>${s.inTree[i]?"Yes":"No"}</td></tr>`).join("");
         el("trace-queue").textContent = s.queue.length ? s.queue.map((q,i)=>`${i===0?"Heap root: ":""}(${q.key}, ${name(q.vertex)})${q.stale?" [stale]":""}`).join("  |  ") : "Empty";
         el("trace-prev").disabled = index===0;
-        el("trace-next").disabled = index===steps.length-1;
+        const next = steps[index+1];
+        const needsPrediction = next && next.type === "add";
+        el("trace-predict").replaceChildren();
+        el("trace-feedback").textContent = needsPrediction ? (predicted.has(index) ? "Correct prediction. Continue to the next step." : "Choose the next vertex.") : "No vertex extraction to predict at this step.";
+        if (needsPrediction) s.inTree.forEach((inside,v)=>{
+            if(inside) return;
+            const b=document.createElement("button"); b.className="btn btn-secondary"; b.textContent=name(v); b.disabled=predicted.has(index);
+            b.addEventListener("click",()=>{
+                const min=Math.min(...s.key.filter((k,j)=>!s.inTree[j]));
+                if(Number.isFinite(min)&&s.key[v]===min){predicted.add(index);render();}
+                else el("trace-feedback").textContent="Not quite. Choose an outside vertex with the smallest finite key.";
+            }); el("trace-predict").appendChild(b);
+        });
+        el("trace-next").disabled = index===steps.length-1 || (needsPrediction && !predicted.has(index));
         activityCompleted = index===steps.length-1;
         updateCompletionButton(lesson);
     }
     el("trace-prev").addEventListener("click",()=>{if(index>0){index--;render();}});
     el("trace-next").addEventListener("click",()=>{if(index<steps.length-1){index++;render();}});
-    el("trace-reset").addEventListener("click",()=>{index=0;render();});
+    el("trace-reset").addEventListener("click",()=>{index=0;predicted.clear();render();});
+    render();
+}
+
+function setupCodeWalkthrough(lesson) {
+    const el = id => document.getElementById(id);
+    let index=0, solved=false;
+    const seen=new Set();
+    function render(){
+        seen.add(index);
+        const [title, explanation, source]=lesson.sections[index];
+        el("code-title").textContent=title;
+        el("code-explanation").textContent=explanation;
+        el("code-source").textContent=source;
+        el("code-counter").textContent=`Section ${index+1} / ${lesson.sections.length}`;
+        el("code-prev").disabled=index===0;
+        el("code-next").disabled=index===lesson.sections.length-1;
+        activityCompleted=solved && seen.size===lesson.sections.length;
+        updateCompletionButton(lesson);
+    }
+    el("code-prev").onclick=()=>{if(index>0){index--;render();}};
+    el("code-next").onclick=()=>{if(index<lesson.sections.length-1){index++;render();}};
+    ["w > key[v]", "!inTree[v] && w < key[v]", "inTree[v] && w < key[v]"].forEach((choice,i)=>{
+        const b=document.createElement("button"); b.className="btn btn-secondary"; b.textContent=choice;
+        b.onclick=()=>{solved=i===1;el("code-feedback").textContent=solved?"Correct! Improve only an outside vertex with a cheaper edge.":"Try again: check both visited status and edge weight.";render();};
+        el("code-choices").appendChild(b);
+    });
     render();
 }

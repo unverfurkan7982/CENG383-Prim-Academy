@@ -17,6 +17,7 @@ let currentLesson = 0;
 let completedLessons = new Set();
 
 let correctQuestions = new Set();
+let activityCompleted = true;
 
 
 // ==========================================
@@ -269,14 +270,7 @@ function setupQuiz(lesson) {
                 `${correctQuestions.size} of ` +
                 `${lesson.questions.length} correct`;
 
-
-            const allCorrect =
-                correctQuestions.size ===
-                lesson.questions.length;
-
-            document.getElementById(
-                "complete-lesson"
-            ).disabled = !allCorrect;
+                updateCompletionButton(lesson);
         });
     });
 }
@@ -287,6 +281,13 @@ function setupQuiz(lesson) {
 // ==========================================
 
 function setupLessonGraph(lesson) {
+
+    if (lesson.activity === "spanning-tree"){
+
+        setupSpanningTreeActivity(lesson);
+
+        return;
+    }
 
     if (!lesson.graph) {
         return;
@@ -378,7 +379,7 @@ function showLesson(index) {
     correctQuestions = new Set();
 
     const lesson = lessons[index];
-
+    activityCompleted = !lesson.activity;
     lessonMain.innerHTML = `
 
         <div class="lesson-meta">
@@ -446,7 +447,7 @@ function showLesson(index) {
 
         if (
             correctQuestions.size !==
-            lesson.questions.length
+            lesson.questions.length || !activityCompleted
         ) {
             return;
         }
@@ -600,3 +601,164 @@ lessonLinks.forEach(button => {
 loadProgress();
 
 showWelcome();
+
+
+// ==========================================
+// SPANNING TREE ACTIVITY
+// ==========================================
+
+function updateCompletionButton(lesson) {
+
+    const allCorrect =
+        correctQuestions.size ===
+        lesson.questions.length;
+
+    document.getElementById(
+        "complete-lesson"
+    ).disabled =
+        !allCorrect || !activityCompleted;
+}
+
+
+function setupSpanningTreeActivity(lesson) {
+
+    const graph = lesson.graph;
+
+    const selectedEdges = new Set();
+
+    const renderer = new GraphRenderer(
+        "#lesson-graph"
+    );
+
+    const status = document.getElementById(
+        "lesson-graph-status"
+    );
+
+
+    function updateActivity() {
+
+        const chosenEdges =
+            [...selectedEdges].map(
+                index => graph.edges[index]
+            );
+
+        const result = analyzeTree(
+            graph.n,
+            chosenEdges
+        );
+
+
+        renderer.setState({
+
+            selectedEdges: [...selectedEdges]
+
+        });
+
+
+        document.getElementById(
+            "tree-edge-count"
+        ).textContent =
+            `${result.edgeCount} / ` +
+            `${result.requiredEdges}`;
+
+
+        document.getElementById(
+            "tree-cost"
+        ).textContent =
+            result.totalWeight;
+
+
+        document.getElementById(
+            "tree-components"
+        ).textContent =
+            result.components;
+
+
+        document.getElementById(
+            "tree-cycle"
+        ).textContent =
+            result.hasCycle ? "Yes" : "No";
+
+
+        status.className = "graph-status";
+
+
+        if (result.isSpanningTree) {
+
+            status.classList.add(
+                "activity-success"
+            );
+
+            status.textContent =
+                "Correct! You constructed a valid " +
+                "spanning tree. All cities are connected " +
+                "without cycles. Total cost: " +
+                result.totalWeight + ".";
+
+        } else if (result.hasCycle) {
+
+            status.classList.add(
+                "activity-error"
+            );
+
+            status.textContent =
+                "Your selection contains a cycle. " +
+                "Remove a road and try again.";
+
+        } else {
+
+            status.textContent =
+                `There are ${result.components} ` +
+                "connected groups. Keep connecting " +
+                "the cities without creating a cycle.";
+        }
+
+
+        activityCompleted =
+            result.isSpanningTree;
+
+        updateCompletionButton(lesson);
+    }
+
+
+    renderer.setGraph(
+
+        graph.n,
+
+        graph.edges,
+
+        graph.positions,
+
+        {
+
+            showWeights: true,
+
+            onEdgeClick: edge => {
+
+                if (selectedEdges.has(edge.id)) {
+
+                    selectedEdges.delete(edge.id);
+
+                } else {
+
+                    selectedEdges.add(edge.id);
+                }
+
+                updateActivity();
+            }
+        }
+    );
+
+
+    document.getElementById(
+        "tree-reset"
+    ).addEventListener("click", () => {
+
+        selectedEdges.clear();
+
+        updateActivity();
+    });
+
+
+    updateActivity();
+}

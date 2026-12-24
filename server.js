@@ -18,7 +18,8 @@ const allowedFiles = new Set([
     "priorityQueue.js",
     "prim.js",
     "graph.js",
-    "lessons.js"
+    "lessons.js",
+    "treeUtils.js"
 ]);
 
 const contentTypes = {

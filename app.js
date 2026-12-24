@@ -1,221 +1,602 @@
 
 // ==========================================
-// TEMPORARY GRAPH VISUALIZATION TEST
-// This will be replaced by the lesson system.
+// PRIM'S ACADEMY
+// Lesson navigation and interaction system
 // ==========================================
 
-const mainContent = document.getElementById("main-content");
+const lessonMain =
+    document.getElementById("main-content");
+
+const lessonLinks =
+    document.querySelectorAll(".lesson-link");
+
+const welcomeContent = lessonMain.innerHTML;
+
+let currentLesson = 0;
+
+let completedLessons = new Set();
+
+let correctQuestions = new Set();
 
 
-// Example graph.
-const demoEdges = [
-    [0, 1, 4],
-    [0, 2, 2],
-    [1, 2, 1],
-    [1, 3, 5],
-    [2, 3, 3]
-];
+// ==========================================
+// PROGRESS MANAGEMENT
+// ==========================================
 
+function loadProgress() {
 
-// Fixed vertex positions.
-const demoPositions = [
-    { x: 100, y: 200 },
-    { x: 350, y: 65 },
-    { x: 350, y: 335 },
-    { x: 600, y: 200 }
-];
+    try {
 
+        const saved = JSON.parse(
+            localStorage.getItem("primAcademyProgress")
+        );
 
-// Run the actual Prim implementation.
-const demoResult = prim(
-    4,
-    demoEdges,
-    0,
-    true
-);
+        if (Array.isArray(saved)) {
 
-let stepIndex = 0;
-
-
-// Add the test panel to the existing page.
-const demoPanel = document.createElement("section");
-
-demoPanel.className = "panel";
-
-demoPanel.innerHTML = `
-    <div class="lesson-meta">
-        DEVELOPMENT TEST
-    </div>
-
-    <h2>Interactive Prim Visualization</h2>
-
-    <p>
-        Use the controls below to explore the recorded
-        steps of Prim's algorithm.
-    </p>
-
-    <div class="graph-container" id="demo-graph"></div>
-
-    <div class="graph-legend">
-
-        <span class="legend-item">
-            <span class="legend-dot legend-tree"></span>
-            Minimum spanning tree
-        </span>
-
-        <span class="legend-item">
-            <span class="legend-dot legend-candidate"></span>
-            Candidate edge
-        </span>
-
-        <span class="legend-item">
-            <span class="legend-dot legend-default"></span>
-            Unselected
-        </span>
-
-    </div>
-
-    <div class="graph-status"
-         id="demo-status"
-         aria-live="polite">
-    </div>
-
-    <div class="graph-status"
-         id="demo-click-status"
-         aria-live="polite">
-
-        Click a vertex or an edge to inspect it.
-
-    </div>
-
-    <div class="graph-controls">
-
-        <button class="btn btn-secondary" id="demo-reset">
-            Reset
-        </button>
-
-        <button class="btn btn-secondary" id="demo-previous">
-            Previous
-        </button>
-
-        <button class="btn btn-primary" id="demo-next">
-            Next Step
-        </button>
-
-    </div>
-`;
-
-
-// Insert the panel before the development notice.
-const developmentNotice =
-    mainContent.querySelector(".info-box");
-
-mainContent.insertBefore(
-    demoPanel,
-    developmentNotice
-);
-
-
-// Create the graph renderer.
-const demoRenderer = new GraphRenderer(
-    "#demo-graph",
-    {
-        width: 700,
-        height: 400
-    }
-);
-
-
-demoRenderer.setGraph(
-    4,
-    demoEdges,
-    demoPositions,
-    {
-        showWeights: true,
-
-        onVertexClick: vertex => {
-
-            document.getElementById(
-                "demo-click-status"
-            ).textContent =
-                `You selected vertex ${vertex}.`;
-        },
-
-        onEdgeClick: edge => {
-
-            document.getElementById(
-                "demo-click-status"
-            ).textContent =
-                `Edge ${edge.u}–${edge.v}, weight ${edge.weight}.`;
+            completedLessons = new Set(
+                saved.filter(
+                    id => Number.isInteger(id) &&
+                          id >= 0 &&
+                          id < lessons.length
+                )
+            );
         }
+
+    } catch (error) {
+
+        completedLessons = new Set();
     }
-);
-
-
-// Display a recorded algorithm step.
-function displayDemoStep() {
-
-    const step = demoResult.steps[stepIndex];
-
-    demoRenderer.setState({
-        inTree: step.inTree,
-        treeEdges: step.treeEdges,
-        candidateEdges: step.candidateEdges,
-        currentVertex: step.currentVertex,
-        key: step.key
-    });
-
-    document.getElementById(
-        "demo-status"
-    ).textContent =
-        `Step ${stepIndex + 1}/${demoResult.steps.length}` +
-        ` | ${step.message}` +
-        ` | Total weight: ${step.totalWeight}`;
-
-    document.getElementById(
-        "demo-previous"
-    ).disabled = stepIndex === 0;
-
-    document.getElementById(
-        "demo-next"
-    ).disabled =
-        stepIndex === demoResult.steps.length - 1;
 }
 
 
-// Next step.
-document.getElementById(
-    "demo-next"
-).addEventListener("click", () => {
+function saveProgress() {
 
-    if (stepIndex < demoResult.steps.length - 1) {
-        stepIndex++;
-        displayDemoStep();
+    try {
+
+        localStorage.setItem(
+            "primAcademyProgress",
+            JSON.stringify([...completedLessons])
+        );
+
+    } catch (error) {
+
+        console.warn("Progress could not be saved.");
     }
-});
+}
 
 
-// Previous step.
-document.getElementById(
-    "demo-previous"
-).addEventListener("click", () => {
+function updateProgress() {
 
-    if (stepIndex > 0) {
-        stepIndex--;
-        displayDemoStep();
+    const count = completedLessons.size;
+
+    document.getElementById(
+        "progress-fill"
+    ).style.width = `${count / 6 * 100}%`;
+
+    document.getElementById(
+        "progress-text"
+    ).textContent =
+        `${count} of 6 lessons completed`;
+
+    document.getElementById(
+        "progress-track"
+    ).setAttribute("aria-valuenow", count);
+
+
+    lessonLinks.forEach((button, index) => {
+
+        const unlocked =
+            index === 0 ||
+            completedLessons.has(index - 1);
+
+        const available = index < lessons.length;
+
+        button.disabled = !unlocked || !available;
+
+        button.classList.toggle(
+            "completed",
+            completedLessons.has(index)
+        );
+
+        button.classList.toggle(
+            "active",
+            index === currentLesson
+        );
+
+        if (index === currentLesson) {
+
+            button.setAttribute(
+                "aria-current",
+                "step"
+            );
+
+        } else {
+
+            button.removeAttribute("aria-current");
+        }
+
+        button.querySelector(
+            ".lesson-number"
+        ).textContent =
+            completedLessons.has(index)
+                ? "✓"
+                : index + 1;
+    });
+}
+
+
+// ==========================================
+// QUIZ GENERATION
+// ==========================================
+
+function createQuiz(questions) {
+
+    return `
+        <section class="panel quiz-panel">
+
+            <div class="lesson-meta">
+                KNOWLEDGE CHECK
+            </div>
+
+            <h2>Check your understanding</h2>
+
+            <p>
+                Answer all questions correctly
+                to complete this lesson.
+            </p>
+
+            ${questions.map((question, index) => `
+
+                <div class="quiz-question">
+
+                    <h3>
+                        ${index + 1}. ${question.question}
+                    </h3>
+
+                    <div class="quiz-options">
+
+                        ${question.options.map(
+                            (option, optionIndex) => `
+
+                            <button
+                                class="quiz-option"
+                                data-question="${index}"
+                                data-option="${optionIndex}">
+
+                                <span class="option-letter">
+                                    ${String.fromCharCode(
+                                        65 + optionIndex
+                                    )}
+                                </span>
+
+                                ${option}
+
+                            </button>
+
+                        `).join("")}
+
+                    </div>
+
+                    <div
+                        class="quiz-feedback"
+                        id="feedback-${index}"
+                        aria-live="polite">
+                    </div>
+
+                </div>
+
+            `).join("")}
+
+            <div class="quiz-score" id="quiz-score">
+
+                0 of ${questions.length} correct
+
+            </div>
+
+        </section>
+    `;
+}
+
+
+function setupQuiz(lesson) {
+
+    const options =
+        lessonMain.querySelectorAll(".quiz-option");
+
+    options.forEach(button => {
+
+        button.addEventListener("click", () => {
+
+            const questionIndex =
+                Number(button.dataset.question);
+
+            const optionIndex =
+                Number(button.dataset.option);
+
+            const question =
+                lesson.questions[questionIndex];
+
+            const feedback =
+                document.getElementById(
+                    `feedback-${questionIndex}`
+                );
+
+            const questionButtons =
+                lessonMain.querySelectorAll(
+                    `[data-question="${questionIndex}"]`
+                );
+
+            questionButtons.forEach(item => {
+
+                item.classList.remove(
+                    "correct",
+                    "incorrect"
+                );
+            });
+
+
+            if (optionIndex === question.correct) {
+
+                correctQuestions.add(questionIndex);
+
+                button.classList.add("correct");
+
+                feedback.className =
+                    "quiz-feedback feedback-correct";
+
+                feedback.textContent =
+                    "Correct! " + question.explanation;
+
+                questionButtons.forEach(item => {
+                    item.disabled = true;
+                });
+
+            } else {
+
+                button.classList.add("incorrect");
+
+                feedback.className =
+                    "quiz-feedback feedback-incorrect";
+
+                feedback.textContent =
+                    "Not quite. Try again!";
+            }
+
+
+            document.getElementById(
+                "quiz-score"
+            ).textContent =
+                `${correctQuestions.size} of ` +
+                `${lesson.questions.length} correct`;
+
+
+            const allCorrect =
+                correctQuestions.size ===
+                lesson.questions.length;
+
+            document.getElementById(
+                "complete-lesson"
+            ).disabled = !allCorrect;
+        });
+    });
+}
+
+
+// ==========================================
+// GRAPH INTERACTION
+// ==========================================
+
+function setupLessonGraph(lesson) {
+
+    if (!lesson.graph) {
+        return;
     }
+
+    const graph = lesson.graph;
+
+    const renderer = new GraphRenderer(
+        "#lesson-graph"
+    );
+
+    const status = document.getElementById(
+        "lesson-graph-status"
+    );
+
+    const labels = graph.positions.map(
+        position => position.label
+    );
+
+
+    renderer.setGraph(
+        graph.n,
+        graph.edges,
+        graph.positions,
+        {
+            showWeights: graph.showWeights,
+
+            onVertexClick: vertex => {
+
+                const degree = graph.edges.filter(
+                    ([u, v]) =>
+                        u === vertex || v === vertex
+                ).length;
+
+                status.textContent =
+                    `City ${labels[vertex]} is a vertex. ` +
+                    `It has ${degree} connected roads.`;
+
+                const highlighted = Array(
+                    graph.n
+                ).fill(false);
+
+                highlighted[vertex] = true;
+
+                renderer.setState({
+                    inTree: highlighted,
+                    currentVertex: vertex,
+                    selectedEdges: []
+                });
+            },
+
+            onEdgeClick: edge => {
+
+                status.textContent =
+                    `This road is an edge connecting ` +
+                    `cities ${labels[edge.u]} and ` +
+                    `${labels[edge.v]}.`;
+
+                renderer.setState({
+                    inTree: [],
+                    currentVertex: null,
+                    selectedEdges: [edge.id]
+                });
+            }
+        }
+    );
+}
+
+
+// ==========================================
+// LESSON NAVIGATION
+// ==========================================
+
+function showLesson(index) {
+
+    if (!lessons[index]) {
+        return;
+    }
+
+    if (
+        index > 0 &&
+        !completedLessons.has(index - 1)
+    ) {
+        return;
+    }
+
+    currentLesson = index;
+
+    correctQuestions = new Set();
+
+    const lesson = lessons[index];
+
+    lessonMain.innerHTML = `
+
+        <div class="lesson-meta">
+            LESSON ${String(index + 1).padStart(2, "0")} / 06
+        </div>
+
+        <h2 class="page-title">
+            ${lesson.title}
+        </h2>
+
+        <p class="page-description">
+            ${lesson.description}
+        </p>
+
+        ${lesson.content}
+
+        ${createQuiz(lesson.questions)}
+
+        <div class="lesson-actions">
+
+            <button class="btn btn-secondary"
+                    id="back-lesson">
+
+                &larr; Back
+
+            </button>
+
+            <button class="btn btn-primary"
+                    id="complete-lesson"
+                    disabled>
+
+                Complete Lesson &rarr;
+
+            </button>
+
+        </div>
+    `;
+
+
+    setupLessonGraph(lesson);
+
+    setupQuiz(lesson);
+
+    updateProgress();
+
+
+    document.getElementById(
+        "back-lesson"
+    ).addEventListener("click", () => {
+
+        if (index === 0) {
+
+            showWelcome();
+
+        } else {
+
+            showLesson(index - 1);
+        }
+    });
+
+
+    document.getElementById(
+        "complete-lesson"
+    ).addEventListener("click", () => {
+
+        if (
+            correctQuestions.size !==
+            lesson.questions.length
+        ) {
+            return;
+        }
+
+        completedLessons.add(index);
+
+        saveProgress();
+
+        updateProgress();
+
+        if (lessons[index + 1]) {
+
+            showLesson(index + 1);
+
+        } else {
+
+            showCompletion(index);
+        }
+    });
+
+
+    window.scrollTo(0, 0);
+}
+
+
+// ==========================================
+// LESSON COMPLETION SCREEN
+// ==========================================
+
+function showCompletion(index) {
+
+    lessonMain.innerHTML = `
+
+        <section class="panel completion-panel">
+
+            <div class="completion-icon">✓</div>
+
+            <div class="lesson-meta">
+                LESSON COMPLETED
+            </div>
+
+            <h2 class="page-title">
+                Well done!
+            </h2>
+
+            <p>
+                You successfully completed
+                ${lessons[index].title}.
+            </p>
+
+            <p>
+                Your progress has been saved.
+            </p>
+
+            <div class="info-box">
+
+                <strong>Development preview</strong>
+
+                <p>
+                    The next lesson is currently
+                    under development.
+                </p>
+
+            </div>
+
+            <div class="graph-controls">
+
+                <button class="btn btn-secondary"
+                        id="review-lesson">
+
+                    Review Lesson
+
+                </button>
+
+                <button class="btn btn-primary"
+                        id="return-home">
+
+                    Return Home
+
+                </button>
+
+            </div>
+
+        </section>
+    `;
+
+
+    document.getElementById(
+        "review-lesson"
+    ).addEventListener("click", () => {
+
+        showLesson(index);
+    });
+
+
+    document.getElementById(
+        "return-home"
+    ).addEventListener("click", showWelcome);
+
+    window.scrollTo(0, 0);
+}
+
+
+// ==========================================
+// WELCOME SCREEN
+// ==========================================
+
+function showWelcome() {
+
+    currentLesson = 0;
+
+    lessonMain.innerHTML = welcomeContent;
+
+    const notice =
+        lessonMain.querySelector(".info-box");
+
+    if (notice) {
+        notice.remove();
+    }
+
+    const startButton =
+        document.getElementById("continue-button");
+
+    startButton.disabled = false;
+
+    startButton.addEventListener("click", () => {
+
+        showLesson(0);
+    });
+
+    updateProgress();
+
+    window.scrollTo(0, 0);
+}
+
+
+// ==========================================
+// APPLICATION INITIALIZATION
+// ==========================================
+
+lessonLinks.forEach(button => {
+
+    button.addEventListener("click", () => {
+
+        showLesson(
+            Number(button.dataset.lesson)
+        );
+    });
 });
 
+loadProgress();
 
-// Reset.
-document.getElementById(
-    "demo-reset"
-).addEventListener("click", () => {
-
-    stepIndex = 0;
-    displayDemoStep();
-});
-
-
-// Display the initial state.
-displayDemoStep();
+showWelcome();

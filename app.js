@@ -282,7 +282,8 @@ function setupQuiz(lesson) {
 
 function setupLessonGraph(lesson) {
 
-    if (lesson.activity === "spanning-tree"){
+    if (lesson.activity === "spanning-tree" ||
+        lesson.activity === "minimum-spanning-tree") {
 
         setupSpanningTreeActivity(lesson);
 
@@ -623,6 +624,11 @@ function updateCompletionButton(lesson) {
 function setupSpanningTreeActivity(lesson) {
 
     const graph = lesson.graph;
+    const requireMinimum = lesson.activity === "minimum-spanning-tree";
+    const optimum = requireMinimum ? prim(graph.n, graph.edges, 0, false) : null;
+    if (requireMinimum && !optimum.connected) {
+        throw new Error("MST activity requires a connected graph.");
+    }
 
     const selectedEdges = new Set();
 
@@ -683,7 +689,14 @@ function setupSpanningTreeActivity(lesson) {
         status.className = "graph-status";
 
 
-        if (result.isSpanningTree) {
+        const optimal = !requireMinimum || result.totalWeight === optimum.totalWeight;
+
+        if (result.isSpanningTree && !optimal) {
+            status.textContent = "Valid spanning tree, but a cheaper solution exists. Try replacing an expensive road.";
+        } else if (result.isSpanningTree && requireMinimum) {
+            status.classList.add("activity-success");
+            status.textContent = "Excellent! You found a minimum spanning tree. Minimum cost: " + result.totalWeight + ".";
+        } else if (result.isSpanningTree) {
 
             status.classList.add(
                 "activity-success"
@@ -715,7 +728,7 @@ function setupSpanningTreeActivity(lesson) {
 
 
         activityCompleted =
-            result.isSpanningTree;
+            result.isSpanningTree && optimal;
 
         updateCompletionButton(lesson);
     }

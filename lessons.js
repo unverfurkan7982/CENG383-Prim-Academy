@@ -585,3 +585,153 @@ lessons.push({
     ]
 
 });
+
+// STAGE 3 - THE MST PROBLEM
+lessons.push({
+    id: 2,
+    title: "The MST Problem",
+    description: "Compare spanning trees and find the cheapest connected network.",
+    activity: "minimum-spanning-tree",
+    content: `
+        <section class="panel">
+            <h2>What is a minimum spanning tree?</h2>
+            <p>A minimum spanning tree (MST) is a spanning tree of a connected, undirected, weighted graph whose total edge weight is as small as possible.</p>
+            <div class="formula-box">Minimize the sum of selected edge weights</div>
+            <p>In our previous four-city example, AB, BD and CD form a spanning tree costing 12. AC, BC and CD form a cheaper spanning tree costing 6. Both connect all cities without cycles, but only the second is minimum.</p>
+            <p>Applications include designing cable networks, roads and pipelines when edge weights represent construction costs.</p>
+            <p>Now try a larger network of seven cities. There are more possible spanning trees, so finding the cheapest one by trial and error becomes harder.</p>
+        </section>
+        <section class="panel">
+
+            <div class="lesson-meta">
+                INTERACTIVE ACTIVITY
+            </div>
+
+            <h2>Find the cheapest network</h2>
+
+            <p>
+                Click the roads to select or deselect them.
+                Connect all four cities without creating
+                a cycle.
+            </p>
+
+            <p>
+                Find a spanning tree with the smallest possible total cost.
+            </p>
+
+            <div class="graph-container"
+                 id="lesson-graph"></div>
+
+
+            <div class="graph-legend">
+
+                <span class="legend-item">
+
+                    <span class="legend-dot
+                                 legend-selected"></span>
+
+                    Selected road
+
+                </span>
+
+                <span class="legend-item">
+
+                    <span class="legend-dot
+                                 legend-default"></span>
+
+                    Unselected road
+
+                </span>
+
+            </div>
+
+
+            <div class="activity-stats">
+
+                <div class="activity-stat">
+
+                    <span>Selected edges</span>
+
+                    <strong id="tree-edge-count">
+                        0 / 6
+                    </strong>
+
+                </div>
+
+
+                <div class="activity-stat">
+
+                    <span>Total cost</span>
+
+                    <strong id="tree-cost">0</strong>
+
+                </div>
+
+
+                <div class="activity-stat">
+
+                    <span>Connected groups</span>
+
+                    <strong id="tree-components">
+                        7
+                    </strong>
+
+                </div>
+
+
+                <div class="activity-stat">
+
+                    <span>Cycle detected</span>
+
+                    <strong id="tree-cycle">
+                        No
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <div class="graph-status"
+                 id="lesson-graph-status"
+                 aria-live="polite">
+
+                Select roads to connect the cities.
+
+            </div>
+
+
+            <div class="graph-controls">
+
+                <button class="btn btn-secondary"
+                        id="tree-reset">
+
+                    Reset Selection
+
+                </button>
+
+            </div>
+
+        </section>
+
+
+
+        <section class="panel">
+            <h2>Why do we need an algorithm?</h2>
+            <p>Enumerating every possible spanning tree can become impractical as graphs grow. Prim's algorithm constructs an MST by repeatedly choosing a minimum-weight edge crossing from the current tree to an outside vertex.</p>
+            <p>Different spanning trees may tie for the minimum cost. Any optimal spanning tree is acceptable.</p>
+        </section>
+    `,
+    graph: {
+        n: 7,
+        edges: [[0,1,4],[0,2,3],[1,2,2],[1,3,5],[2,3,7],[2,4,6],[3,4,1],[3,5,8],[4,5,4],[4,6,9],[5,6,2]],
+        positions: [{x:70,y:200,label:"A"},{x:210,y:70,label:"B"},{x:210,y:330,label:"C"},{x:360,y:70,label:"D"},{x:360,y:330,label:"E"},{x:510,y:70,label:"F"},{x:630,y:330,label:"G"}],
+        showWeights: true
+    },
+    questions: [
+        {question:"What makes a spanning tree minimum?",options:["It has the smallest total edge weight among spanning trees","It has the most edges","It contains every edge"],correct:0,explanation:"An MST minimizes total weight while connecting all vertices without cycles."},
+        {question:"Two valid spanning trees cost 12 and 6. Which is cheaper?",options:["12","6","Both cost the same"],correct:1,explanation:"The tree costing 6 is cheaper. A comparison alone does not prove global optimality."},
+        {question:"How many edges does an MST of seven vertices have?",options:["7","5","6"],correct:2,explanation:"Every spanning tree has n - 1 edges."},
+        {question:"Can a graph have more than one MST?",options:["Yes, if different trees attain the same minimum cost","No, never","Only if disconnected"],correct:0,explanation:"Distinct spanning trees can have equal optimal total weight."}
+    ]
+});

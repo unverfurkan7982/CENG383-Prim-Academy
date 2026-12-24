@@ -281,6 +281,10 @@ function setupQuiz(lesson) {
 // ==========================================
 
 function setupLessonGraph(lesson) {
+    if (lesson.activity === "prim-trace") {
+        setupPrimTrace(lesson);
+        return;
+    }
     if (lesson.activity === "prim-guided") {
         setupGuidedPrim(lesson);
         return;
@@ -817,4 +821,49 @@ function setupGuidedPrim(lesson) {
         visited.clear(); visited.add(0); selected.clear(); update("Start at A. Choose the cheapest eligible road.");
     });
     update("Start at A. Choose the cheapest eligible road.");
+}
+
+// Stage 5: replay immutable snapshots from the actual Prim core.
+function setupPrimTrace(lesson) {
+    const g = lesson.graph;
+    const run = prim(g.n, g.edges, 0, true);
+    const steps = run.steps;
+    const renderer = new GraphRenderer("#lesson-graph");
+    const el = id => document.getElementById(id);
+    const name = v => v == null || v < 0 ? "—" : g.positions[v].label;
+    const keyText = k => Number.isFinite(k) ? String(k) : "∞";
+    const edgeIds = list => g.edges.map((e,i) => i).filter(i => {
+        const [u,v,w] = g.edges[i];
+        return list.some(e => e.weight === w && ((e.u===u && e.v===v)||(e.u===v && e.v===u)));
+    });
+    let index = 0;
+    renderer.setGraph(g.n,g.edges,g.positions,{showWeights:true});
+    function render() {
+        const s = steps[index];
+        const previous = steps[index-1];
+        renderer.setState({inTree:s.inTree, selectedEdges:edgeIds(s.treeEdges), candidateEdges:edgeIds(s.candidateEdges), currentVertex:s.currentVertex, key:s.key, keys:s.key});
+        el("trace-counter").textContent = `Step ${index+1} / ${steps.length}`;
+        el("trace-cost").textContent = s.totalWeight;
+        el("trace-visited").textContent = `${s.inTree.filter(Boolean).length} / ${g.n}`;
+        let message = s.message;
+        if(s.type === "start") message = `Initialize ${name(s.currentVertex)} with key 0; all other keys are infinity.`;
+        if(s.type === "add") {
+            const v = s.currentVertex;
+            message = `Extract ${name(v)} with key ${keyText(s.key[v])}. ` + (s.parent[v] < 0 ? "Start the tree. " : `Add edge ${name(s.parent[v])}–${name(v)}. `);
+            const changes = s.key.map((k,i)=>previous && k !== previous.key[i] ? `${name(i)}: ${keyText(previous.key[i])} → ${keyText(k)} (parent ${name(s.parent[i])})` : null).filter(Boolean);
+            message += changes.length ? "Improved keys: " + changes.join("; ") + "." : "No neighbor keys improved.";
+        }
+        if(s.type === "skip") message = `Discard an outdated queue entry for ${name(s.currentVertex)}. No edge is added and the cost is unchanged.`;
+        el("lesson-graph-status").textContent = message;
+        el("trace-table").innerHTML = s.key.map((k,i)=>`<tr><td>${name(i)}</td><td>${keyText(k)}</td><td>${name(s.parent[i])}</td><td>${s.inTree[i]?"Yes":"No"}</td></tr>`).join("");
+        el("trace-queue").textContent = s.queue.length ? s.queue.map((q,i)=>`${i===0?"Heap root: ":""}(${q.key}, ${name(q.vertex)})${q.stale?" [stale]":""}`).join("  |  ") : "Empty";
+        el("trace-prev").disabled = index===0;
+        el("trace-next").disabled = index===steps.length-1;
+        activityCompleted = index===steps.length-1;
+        updateCompletionButton(lesson);
+    }
+    el("trace-prev").addEventListener("click",()=>{if(index>0){index--;render();}});
+    el("trace-next").addEventListener("click",()=>{if(index<steps.length-1){index++;render();}});
+    el("trace-reset").addEventListener("click",()=>{index=0;render();});
+    render();
 }

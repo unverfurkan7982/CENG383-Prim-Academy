@@ -762,3 +762,30 @@ lessons.push({
         {question:"When does Prim finish on a connected graph?",options:["When all vertices are visited","When all edges are selected","After the first edge"],correct:0,explanation:"All vertices are connected with n - 1 selected edges."}
     ]
 });
+
+lessons.push({
+    id: 4,
+    title: "Prim Step by Step",
+    subtitle: "Explore the actual algorithm execution",
+    description: "Follow each recorded step and observe how keys, parents and the priority queue change.",
+    activity: "prim-trace",
+    content: `
+    <section class="panel"><h2>How does Prim remember its choices?</h2>
+    <p>The key of an outside vertex is the cheapest known edge connecting it to the current tree, not the distance from the starting vertex. Its parent is the visited endpoint of that edge. Initially the starting vertex has key 0 and all other keys are infinity.</p>
+    <p>A priority queue stores (key, vertex) pairs and lets us extract the smallest key. When a better connection is found, our implementation inserts a new pair. Older pairs can remain in the heap; these stale entries are skipped when extracted.</p></section>
+    <section class="panel"><h2>Follow the algorithm</h2><p>Use Next Step to replay actual snapshots recorded by our Prim function. Each add step includes the neighbor updates. Orange edges cross the tree boundary; selected edges form the growing tree.</p>
+    <div class="graph-container" id="lesson-graph"></div>
+    <div class="activity-stats"><div class="activity-stat"><span>Execution</span><strong id="trace-counter"></strong></div><div class="activity-stat"><span>Visited vertices</span><strong id="trace-visited"></strong></div><div class="activity-stat"><span>Total weight</span><strong id="trace-cost"></strong></div></div>
+    <div class="graph-status" id="lesson-graph-status" aria-live="polite"></div>
+    <div class="graph-controls"><button class="btn btn-secondary" id="trace-reset">Reset</button><button class="btn btn-secondary" id="trace-prev">Previous</button><button class="btn btn-primary" id="trace-next">Next Step</button></div>
+    <h3>Vertex information</h3><table style="width:100%;text-align:left;border-collapse:separate;border-spacing:8px"><thead><tr><th>Vertex</th><th>Key</th><th>Parent</th><th>Visited</th></tr></thead><tbody id="trace-table"></tbody></table>
+    <h3>Priority queue</h3><p>Pairs are displayed in heap order, not necessarily sorted order. The root has the minimum key. Stale pairs are marked.</p><div class="formula-box" id="trace-queue"></div></section>
+    <section class="panel"><h2>Why does the tree remain optimal?</h2><p>Each new parent edge is a minimum-weight edge crossing the current tree boundary. By the cut property, it is safe to add such an edge. On a connected graph the result contains every vertex and exactly n − 1 edges.</p><p>Continue through the final recorded step before completing the knowledge check.</p></section>`,
+    graph: {n:4,edges:[[0,1,4],[0,2,2],[1,2,1],[1,3,5],[2,3,3]],positions:[{x:100,y:200,label:"A"},{x:350,y:65,label:"B"},{x:350,y:335,label:"C"},{x:600,y:200,label:"D"}],showWeights:true},
+    questions:[
+        {question:"What does the key of an unvisited vertex represent?",options:["The cheapest known edge from the tree to that vertex","The distance from the starting vertex","The number of neighbors"],correct:0,explanation:"Prim tracks a single connecting edge, not a path distance."},
+        {question:"After adding C, why does B's key change from 4 to 1?",options:["B has been removed","C offers a cheaper connection to B","All weights decrease"],correct:1,explanation:"The edge C–B has weight 1, improving on A–B with weight 4."},
+        {question:"What happens to a stale queue entry?",options:["It adds another edge","It increases the total cost","It is skipped"],correct:2,explanation:"An outdated pair must not add a vertex or edge again."},
+        {question:"What is the final MST weight in this example?",options:["6","7","12"],correct:0,explanation:"The selected edges have weights 2, 1 and 3."}
+    ]
+});

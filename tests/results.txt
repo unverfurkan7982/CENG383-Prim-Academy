@@ -1,69 +1,69 @@
 PRIM'S ACADEMY - CORRECTNESS TESTS
 =================================
-Date: 2026-12-24T16:12:23.203Z
+Date: 2026-12-24T17:23:47.010Z
 Node.js: v24.18.1
 Platform: win32
 
 T1: PASS
   Expected: weight 24 edges 6 connected yes
   Actual:   weight 24 edges 6 connected yes
-  Time:     0.1306 s
+  Time:     0.1367 s
 
 T2: PASS
   Expected: weight 17 edges 4 connected yes
   Actual:   weight 17 edges 4 connected yes
-  Time:     0.1204 s
+  Time:     0.1524 s
 
 T3: PASS
   Expected: weight 55 edges 9 connected yes
   Actual:   weight 55 edges 9 connected yes
-  Time:     0.1227 s
+  Time:     0.1383 s
 
 T4: PASS
   Expected: weight 15 edges 4 connected yes
   Actual:   weight 15 edges 4 connected yes
-  Time:     0.1365 s
+  Time:     0.1543 s
 
 T5: PASS
   Expected: weight 0 edges 0 connected yes
   Actual:   weight 0 edges 0 connected yes
-  Time:     0.1211 s
+  Time:     0.1568 s
 
 T6: PASS
   Expected: weight 12 edges 4 connected no
   Actual:   weight 12 edges 4 connected no
-  Time:     0.1221 s
+  Time:     0.1565 s
 
 T7: PASS
   Expected: weight 3 edges 3 connected yes
   Actual:   weight 3 edges 3 connected yes
-  Time:     0.1231 s
+  Time:     0.1402 s
 
 T8: PASS
   Expected: weight -3 edges 3 connected yes
   Actual:   weight -3 edges 3 connected yes
-  Time:     0.1206 s
+  Time:     0.1521 s
 
 T9: PASS
   Expected: weight 6995 edges 999 connected yes
   Actual:   weight 6995 edges 999 connected yes
-  Time:     0.1791 s
+  Time:     0.2308 s
 
 T10: PASS
   Expected: weight 26733205 edges 99999 connected yes
   Actual:   weight 26733205 edges 99999 connected yes
-  Time:     0.7265 s
+  Time:     0.8082 s
   Performance requirement (< 5 s): PASS
 
 T11: PASS
   Expected: weight 0 edges 0 connected no
   Actual:   weight 0 edges 0 connected no
-  Time:     0.1234 s
+  Time:     0.1745 s
 
 T12: PASS
   Expected: weight 6 edges 3 connected yes
   Actual:   weight 6 edges 3 connected yes
-  Time:     0.3250 s
+  Time:     0.1410 s
 
 =================================
 Passed: 12/12

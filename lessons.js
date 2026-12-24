@@ -611,7 +611,7 @@ lessons.push({
 
             <p>
                 Click the roads to select or deselect them.
-                Connect all four cities without creating
+                Connect all seven cities without creating
                 a cycle.
             </p>
 
@@ -843,7 +843,7 @@ lessons.push({
       "// Process the component containing the start vertex.\n    runComponent(start);\n\n    // Process remaining disconnected components.\n    for (let v = 0; v < n; v++) {\n        if (!inTree[v]) {\n            runComponent(v);\n        }\n    }"
     ]
   ],
-  "content": "<section class=\"panel\"><h2>From graph to program</h2><p>Our implementation uses an adjacency list, key and parent arrays, visited flags and a min-heap of (key, vertex) pairs. Explore the code in order.</p><h3 id=\"code-title\"></h3><p id=\"code-explanation\"></p><pre style=\"background:#142538;color:#e2e8f0;padding:20px;border-radius:8px;overflow:auto;white-space:pre\"><code id=\"code-source\"></code></pre><div class=\"graph-status\" id=\"code-counter\"></div><div class=\"graph-controls\"><button class=\"btn btn-secondary\" id=\"code-prev\">Previous</button><button class=\"btn btn-primary\" id=\"code-next\">Next</button></div><h3>Complete the condition</h3><p>When should a neighbor's key be improved?</p><div id=\"code-choices\" class=\"graph-controls\"></div><div id=\"code-feedback\" class=\"graph-status\" aria-live=\"polite\"></div></section><section class=\"panel\"><h2>Efficiency</h2><p>With duplicate heap entries, at most O(m) pushes and pops occur. Runtime is O(n + m log(m+1)) and auxiliary space is O(n+m) without recording. For simple connected graphs this is commonly written O(m log n). Recording snapshots adds time and memory, so it is disabled for performance tests.</p><p>In Stage 5, the change to B's key from 4 to 2 illustrates the neighbor-update condition; the older pair is later skipped.</p></section>",
+  "content": "<section class=\"panel\"><h2>From graph to program</h2><p>Our implementation uses an adjacency list, key and parent arrays, visited flags and a min-heap of (key, vertex) pairs. Explore the code in order.</p><h3 id=\"code-title\"></h3><p id=\"code-explanation\"></p><pre style=\"background:#142538;color:#e2e8f0;padding:20px;border-radius:8px;overflow:auto;white-space:pre\"><code id=\"code-source\"></code></pre><div class=\"graph-status\" id=\"code-counter\"></div><div class=\"graph-controls\"><button class=\"btn btn-secondary\" id=\"code-prev\">Previous</button><button class=\"btn btn-primary\" id=\"code-next\">Next</button></div><h3>Complete the condition</h3><p>When should a neighbor's key be improved?</p><div id=\"code-choices\" class=\"graph-controls\"></div><div id=\"code-feedback\" class=\"graph-status\" aria-live=\"polite\"></div></section><section class=\"panel\"><h2>Efficiency</h2><p>With duplicate heap entries, at most O(n+m) pushes and pops occur, including one initial insertion per connected component. Runtime is O(n + m log(m+1)) and auxiliary space is O(n+m) without recording. For simple connected graphs this is commonly written O(m log n). Recording snapshots adds time and memory, so it is disabled for performance tests.</p><p>In Stage 5, the change to B's key from 4 to 2 illustrates the neighbor-update condition; the older pair is later skipped.</p></section>",
   "questions": [
     {
       "question": "What does the heap store?",

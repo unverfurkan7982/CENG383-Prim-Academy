@@ -735,3 +735,30 @@ lessons.push({
         {question:"Can a graph have more than one MST?",options:["Yes, if different trees attain the same minimum cost","No, never","Only if disconnected"],correct:0,explanation:"Distinct spanning trees can have equal optimal total weight."}
     ]
 });
+
+lessons.push({
+    id: 3,
+    title: "Prim's Idea",
+    subtitle: "Grow a tree one edge at a time",
+    description: "Practice the greedy selection rule.",
+    activity: "prim-guided",
+    content: `
+        <section class="panel"><h2>How does Prim's algorithm work?</h2>
+        <p>Start with any vertex in a connected, undirected weighted graph. At each step choose a minimum-weight edge with exactly one endpoint inside the current tree. Add that edge and its outside endpoint.</p>
+        <p>This is a greedy choice. The cheapest edge in the entire graph is not necessarily eligible. An edge joining two visited vertices would create a cycle; an edge joining two unvisited vertices cannot extend the current tree.</p>
+        <div class="formula-box">Choose the cheapest edge crossing from visited to unvisited vertices.</div>
+        <p>Stop when every vertex has joined the tree. The result has n - 1 edges and minimum total weight. Equal minimum candidate weights may be resolved in either order.</p></section>
+        <section class="panel"><h2>Think like Prim</h2><p>Start at A. Click a road to make your next choice. Orange roads are eligible; blue roads are selected; green vertices are visited.</p>
+        <div class="graph-container" id="lesson-graph"></div>
+        <div class="activity-stats"><div class="activity-stat"><span>Visited vertices</span><strong id="guided-visited">1 / 4</strong></div><div class="activity-stat"><span>Selected edges</span><strong id="guided-edges">0 / 3</strong></div><div class="activity-stat"><span>Total cost</span><strong id="guided-cost">0</strong></div></div>
+        <p id="guided-candidates"></p><div class="graph-status" id="lesson-graph-status" aria-live="polite"></div>
+        <div class="graph-controls"><button class="btn btn-secondary" id="guided-reset">Reset Activity</button></div></section>
+        <section class="panel"><h2>Why is this useful?</h2><p>Instead of enumerating spanning trees, Prim grows a single tree. The cut property guarantees that a minimum-weight edge crossing the current tree boundary is a safe choice. In the next lesson we will explore how keys and a priority queue help implement this rule.</p></section>`,
+    graph: {n:4, edges:[[0,1,4],[0,2,2],[1,2,1],[1,3,5],[2,3,3]], positions:[{x:100,y:200,label:"A"},{x:350,y:65,label:"B"},{x:350,y:335,label:"C"},{x:600,y:200,label:"D"}],showWeights:true},
+    questions:[
+        {question:"Which edge is eligible?",options:["An edge with exactly one visited endpoint","Any edge in the graph","An edge between two visited vertices"],correct:0,explanation:"An eligible edge extends the current tree to a new vertex."},
+        {question:"Which eligible edge should Prim choose?",options:["The largest weight","A minimum weight","Any weight"],correct:1,explanation:"Prim uses a greedy minimum-weight choice."},
+        {question:"Why reject an edge between two visited vertices?",options:["It is always expensive","It is always negative","It would create a cycle"],correct:2,explanation:"The current tree already connects those vertices."},
+        {question:"When does Prim finish on a connected graph?",options:["When all vertices are visited","When all edges are selected","After the first edge"],correct:0,explanation:"All vertices are connected with n - 1 selected edges."}
+    ]
+});

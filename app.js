@@ -281,6 +281,10 @@ function setupQuiz(lesson) {
 // ==========================================
 
 function setupLessonGraph(lesson) {
+    if (lesson.activity === "prim-guided") {
+        setupGuidedPrim(lesson);
+        return;
+    }
 
     if (lesson.activity === "spanning-tree" ||
         lesson.activity === "minimum-spanning-tree") {
@@ -774,4 +778,43 @@ function setupSpanningTreeActivity(lesson) {
 
 
     updateActivity();
+}
+function setupGuidedPrim(lesson) {
+    const graph = lesson.graph;
+    const visited = new Set([0]);
+    const selected = new Set();
+    const renderer = new GraphRenderer("#lesson-graph");
+    const status = document.getElementById("lesson-graph-status");
+    const candidates = () => graph.edges.map((e,i) => i).filter(i => {
+        const [u,v] = graph.edges[i];
+        return visited.has(u) !== visited.has(v);
+    });
+    function update(message, error = false) {
+        const eligible = candidates();
+        renderer.setState({inTree: Array.from({length:graph.n}, (_,i)=>visited.has(i)), selectedEdges:[...selected], candidateEdges:eligible, currentVertex:null});
+        document.getElementById("guided-visited").textContent = `${visited.size} / ${graph.n}`;
+        document.getElementById("guided-edges").textContent = `${selected.size} / ${graph.n-1}`;
+        document.getElementById("guided-cost").textContent = [...selected].reduce((sum,i)=>sum+graph.edges[i][2],0);
+        document.getElementById("guided-candidates").textContent = "Eligible roads: " + (eligible.map(i=>{const [u,v,w]=graph.edges[i];return `${graph.positions[u].label}–${graph.positions[v].label} (${w})`;}).join(", ") || "None");
+        activityCompleted = visited.size === graph.n;
+        status.className = "graph-status";
+        if(error) status.classList.add("activity-error");
+        else if(activityCompleted) status.classList.add("activity-success");
+        status.textContent = message;
+        updateCompletionButton(lesson);
+    }
+    renderer.setGraph(graph.n,graph.edges,graph.positions,{showWeights:true,onEdgeClick:edge=>{
+        if(visited.size === graph.n) return;
+        const [u,v,w] = graph.edges[edge.id];
+        if(visited.has(u)&&visited.has(v)) return update("Both endpoints are already in the tree. Adding this road would create a cycle.",true);
+        if(!visited.has(u)&&!visited.has(v)) return update("Neither endpoint is in the tree. Choose a road that extends it.",true);
+        if(w!==Math.min(...candidates().map(i=>graph.edges[i][2]))) return update("A cheaper eligible road exists. Try again.",true);
+        selected.add(edge.id);
+        visited.add(u); visited.add(v);
+        update(visited.size===graph.n ? "Excellent! Prim's algorithm is complete. You constructed an MST." : "Correct! Choose the next cheapest eligible road.");
+    }});
+    document.getElementById("guided-reset").addEventListener("click",()=>{
+        visited.clear(); visited.add(0); selected.clear(); update("Start at A. Choose the cheapest eligible road.");
+    });
+    update("Start at A. Choose the cheapest eligible road.");
 }
